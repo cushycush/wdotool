@@ -12,14 +12,15 @@
     flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (system:
       let
         pkgs = import nixpkgs { inherit system; };
-        manifest = (pkgs.lib.importTOML ./Cargo.toml).package;
+        workspace = (pkgs.lib.importTOML ./Cargo.toml).workspace.package;
+        manifest = (pkgs.lib.importTOML ./wdotool/Cargo.toml).package;
       in
       {
         packages = rec {
           default = wdotool;
           wdotool = pkgs.rustPlatform.buildRustPackage {
             pname = manifest.name;
-            version = manifest.version;
+            version = workspace.version;
             src = pkgs.lib.cleanSource ./.;
             # Re-uses the tracked Cargo.lock for a reproducible build. All
             # deps are on crates.io, so this is all that's needed.
